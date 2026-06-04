@@ -212,18 +212,26 @@
     }
     .book-mark {
       flex-shrink: 0;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 5px;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
       border: 1px solid var(--borderColor-default);
       border-radius: 4px;
       background: var(--bgColor-muted);
       color: var(--fgColor-default);
       cursor: pointer;
     }
+    .book-mark-icon { display: block; pointer-events: none; }
+    .legend-hint-mark {
+      display: inline-flex;
+      vertical-align: middle;
+      margin: 0 3px;
+      color: var(--fgColor-muted);
+    }
+    .legend-hint-mark .book-mark-icon { width: 12px; height: 12px; }
     .book-mark:hover { background: var(--bgColor-accent-muted, #ddf4ff); }
     .book-mark[aria-expanded="true"] {
       background: var(--fgColor-accent, #0969da);
@@ -23905,8 +23913,6 @@ EVIDENCE</code></li>
         "theme.light": "ライト",
         "theme.dark": "ダーク",
         "legend.title": "凡例（色＝データソース）",
-        "legend.hint": "色＝地点のデータソース · <strong>本</strong>＝資料解説",
-        "book.btn": "本",
         "book.title": "資料解説",
         "note.txf": "<strong>X-Files TV</strong> はドラマ各話の<strong>劇中・事件の設定地点</strong>（Jane Roberts / mapbox）です。実録 UFO データとは別レイヤで、撮影ロケではありません。",
         "stats.loading": "読み込み中…",
@@ -23966,8 +23972,6 @@ EVIDENCE</code></li>
         "theme.light": "Light",
         "theme.dark": "Dark",
         "legend.title": "Legend (color = data source)",
-        "legend.hint": "Color = data source · <strong>本</strong> = dataset info",
-        "book.btn": "ℹ",
         "book.title": "About this dataset",
         "note.txf": "<strong>X-Files TV</strong> marks <strong>in-universe incident locations</strong> from the TV series (Jane Roberts / mapbox). Not real UFO reports or filming locations.",
         "stats.loading": "Loading…",
@@ -24022,6 +24026,17 @@ EVIDENCE</code></li>
         return s.desc[lang] || s.desc.en;
       return s.desc || "";
     }
+
+    const BOOK_MARK_ICON =
+      '<svg class="book-mark-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12a1 1 0 0 1 1 1v18l-7-4-7 4V3a1 1 0 0 1 1-1z"/></svg>';
+
+    function legendHintHtml() {
+      const mark =
+        '<span class="legend-hint-mark">' + BOOK_MARK_ICON + "</span>";
+      return lang === "ja"
+        ? "色＝地点のデータソース · " + mark + "＝資料解説"
+        : "Color = data source · " + mark + " = dataset info";
+    }
     function fillSelectOptions(selId, items) {
       const sel = document.getElementById(selId);
       const cur = sel.value;
@@ -24035,7 +24050,7 @@ EVIDENCE</code></li>
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const k = el.dataset.i18n;
         const v = t(k);
-        if (k === "note.txf" || k === "legend.hint") el.innerHTML = v;
+        if (k === "note.txf") el.innerHTML = v;
         else el.textContent = v;
       });
       document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
@@ -24285,12 +24300,12 @@ EVIDENCE</code></li>
     function buildLegend() {
       const leg = document.getElementById("map-legend");
       leg.innerHTML =
-        `<p class="f6 color-fg-muted" style="margin:0 0 8px" data-i18n="legend.hint">${t("legend.hint")}</p>` +
+        `<p class="f6 color-fg-muted" style="margin:0 0 8px">${legendHintHtml()}</p>` +
         SOURCE_DEFS.map(
         (s) => `
         <div class="legend-row" data-source="${esc(s.id)}">
           <span class="legend-label ${esc(s.css)}">${esc(sl(s))}</span>
-          <button type="button" class="book-mark" aria-expanded="false" aria-controls="book-desc-${esc(s.id)}" data-i18n-title="book.title">${t("book.btn")}</button>
+          <button type="button" class="book-mark" aria-expanded="false" aria-controls="book-desc-${esc(s.id)}" title="${esc(t("book.title"))}" aria-label="${esc(t("book.title"))}">${BOOK_MARK_ICON}</button>
           <div class="book-desc" id="book-desc-${esc(s.id)}" hidden>${esc(sd(s))}</div>
         </div>`
         ).join("");
