@@ -70,6 +70,7 @@
 | `ufosint_overlay` | 緑 | UFOSINT コミュニティ overlay |
 | `narcap` | 水色 | **NARCAP** 航空 UAP レポート |
 | `uk_mod_ufo` | 灰 | 英国 **MOD** UFO ファイル公開分 |
+| `antarctic_anomaly` | 氷青 | **南極異変** — 基地・探検・地質異常・UAP 報告・都市伝説（32 地点） |
 
 内蔵テキスト（Blue Book 本文・Release 表）は参照用タブで **日本語** のままです。
 
